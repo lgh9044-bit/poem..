@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공리적 시학: 대통일 다양체 모형 (김언 - 사랑)</title>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0a0a0a; }
+        #ui-layer {
+            position: absolute; top: 15px; left: 15px; color: #eee;
+            font-family: 'Pretendard', sans-serif; pointer-events: none;
+            background: rgba(0, 0, 0, 0.6); padding: 15px; border-radius: 8px;
+            border: 1px solid #333;
+        }
+        h1 { margin: 0 0 10px 0; font-size: 1.2rem; color: #00ffff; }
+        p { margin: 5px 0; font-size: 0.9rem; line-height: 1.4; }
+        .highlight { color: #ff007f; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="ui-layer">
+        <h1>공리적 시학: 위상학적 비평 지도</h1>
+        <p><strong>텍스트:</strong> 김언, 「사랑」</p>
+        <p><strong>가중치:</strong> 독자 반응(α)=0.5, 텍스트 저항(β)=0.5</p>
+        <hr style="border-color:#444; margin: 10px 0;">
+        <p>X축: 선형적 텍스트 진행</p>
+        <p>Y축(상하): 정동적 심도 (z값)</p>
+        <p>Z축(전후): 공리적 현존성 (y값)</p>
+        <hr style="border-color:#444; margin: 10px 0;">
+        <p>🔵 청록색 튜브: 거시적 장 (Manifold)</p>
+        <p>🟩 에메랄드 격자: 리만 곡면 (x=4, 최대 모순)</p>
+        <p>🟡 황금색 구: 단백질 접힘 (x=14, 침묵의 Void)</p>
+        <p>🟪 보라색 선: 매듭 이론 (결말과 시작의 얽힘)</p>
+    </div>
+
+    <!-- Three.js ES Module 로드 -->
+    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.150.1/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.150.1/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // 1. 기본 씬 셋업
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0a0a0a, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 5, 30);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.autoRotate = true;
+        controls.autoRotateSpeed = 0.5;
+
+        // 2. 조명 셋업
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+        scene.add(ambientLight);
+        const pointLight = new THREE.PointLight(0x00ffff, 1, 50);
+        pointLight.position.set(0, 10, 0);
+        scene.add(pointLight);
+
+        // 3. 데이터 포인트 매핑 (종훈이의 공리적 판정값)
+        // x: 순서, y_val: 현존성(0~1), z_val: 심도(-4~+3)
+        const poemData = [
+            { x: 1,  y_val: 0.58, z_val: -2.63 },
+            { x: 2,  y_val: 0.75, z_val: -2.13 },
+            { x: 3,  y_val: 0.83, z_val: -3.50 },
+            { x: 4,  y_val: 0.75, z_val: -3.75 }, // 리만 곡면
+            { x: 5,  y_val: 0.70, z_val: -3.50 },
+            { x: 6,  y_val: 0.63, z_val: -2.88 },
+            { x: 7,  y_val: 0.93, z_val: -3.25 },
+            { x: 8,  y_val: 0.58, z_val: -2.25 },
+            { x: 9,  y_val: 0.83, z_val:  2.25 }, // 희망적 도약
+            { x: 10, y_val: 0.83, z_val:  1.75 },
+            { x: 11, y_val: 1.00, z_val: -2.50 }, // 급락 (짐이다)
+            { x: 12, y_val: 0.85, z_val: -2.50 },
+            { x: 13, y_val: 0.80, z_val: -2.88 },
+            { x: 14, y_val: 0.48, z_val: -3.50 }  // Void, 매듭
+        ];
+
+        // 3D 공간 좌표 변환 (스케일 조정)
+        const points = poemData.map(d => {
+            return new THREE.Vector3(
+                (d.x - 7.5) * 2,     // X축: 중앙 정렬을 위해 오프셋 및 간격 확장
+                d.z_val * 1.5,       // Y축(상하): 심도 z값을 1.5배 스케일링
+                (d.y_val - 0.5) * 8  // Z축(전후): 현존성 y값을 확장하여 공간 부여
+            );
+        });
+
+        // 4. 거시적 다양체 튜브 (f=u+v 공간)
+        const curve = new THREE.CatmullRomCurve3(points);
+        const tubeGeometry = new THREE.TubeGeometry(curve, 100, 0.8, 16, false);
+        const tubeMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x00ffff, 
+            transparent: true, 
+            opacity: 0.25,
+            roughness: 0.1,
+            transmission: 0.9,
+            wireframe: false
+        });
+        const tube = new THREE.Mesh(tubeGeometry, tubeMaterial);
+        scene.add(tube);
+
+        // 중심 궤적 선 (흰색)
+        const lineGeometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(200));
+        const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 });
+        const line = new THREE.Line(lineGeometry, lineMaterial);
+        scene.add(line);
+
+        // 5. 4중 기하학 렌즈 시각화 구현
+
+        // [렌즈 1] 리만 곡면 (x=4 지점의 층위 충돌)
+        const riemannPoint = points[3]; // x:4
+        const gridHelper = new THREE.GridHelper(6, 12, 0x00ff7f, 0x00ff7f);
+        gridHelper.position.copy(riemannPoint);
+        gridHelper.rotation.x = Math.PI / 2; // 수직 격자로 만들어 충돌 표현
+        gridHelper.material.transparent = true;
+        gridHelper.material.opacity = 0.5;
+        scene.add(gridHelper);
+
+        // [렌즈 2] 단백질 접힘 / 침묵의 Void (x=14 지점)
+        const voidPoint = points[13]; // x:14
+        const sphereGeo = new THREE.SphereGeometry(1.5, 32, 32);
+        const sphereMat = new THREE.MeshStandardMaterial({ 
+            color: 0xffd700, wireframe: true, transparent: true, opacity: 0.7 
+        });
+        const voidSphere = new THREE.Mesh(sphereGeo, sphereMat);
+        // 궤적 옆의 텅 빈 공간(침묵)을 에워싸는 위치로 살짝 오프셋
+        voidSphere.position.set(voidPoint.x, voidPoint.y - 1.5, voidPoint.z + 1.5);
+        scene.add(voidSphere);
+
+        // [렌즈 3] 매듭 이론 (x=14에서 x=1로 돌아가는 시간의 얽힘)
+        const startPoint = points[0];
+        const endPoint = points[13];
+        const controlPoint = new THREE.Vector3(0, -10, 5); // 심연 아래를 통과하는 곡선
+        const knotCurve = new THREE.QuadraticBezierCurve3(endPoint, controlPoint, startPoint);
+        const knotGeo = new THREE.BufferGeometry().setFromPoints(knotCurve.getPoints(50));
+        const knotMat = new THREE.LineBasicMaterial({ color: 0xbc13fe }); // 네온 보라
+        const knotLine = new THREE.Line(knotGeo, knotMat);
+        scene.add(knotLine);
+
+        // 구절 포인트 표시 (별빛 파티클)
+        const pointsGeo = new THREE.BufferGeometry().setFromPoints(points);
+        const pointsMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.3 });
+        const pointCloud = new THREE.Points(pointsGeo, pointsMat);
+        scene.add(pointCloud);
+
+        // 제로 평면 (Z축 0 고도, 기준면)
+        const planeGeo = new THREE.PlaneGeometry(40, 20);
+        const planeMat = new THREE.MeshBasicMaterial({ color: 0x333333, transparent: true, opacity: 0.2, side: THREE.DoubleSide });
+        const plane = new THREE.Mesh(planeGeo, planeMat);
+        plane.rotation.x = Math.PI / 2;
+        plane.position.y = 0;
+        scene.add(plane);
+
+        // 6. 애니메이션 루프
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            
+            // Void 구형 미세 회전 효과
+            voidSphere.rotation.x += 0.01;
+            voidSphere.rotation.y += 0.01;
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // 7. 창 크기 조절 대응
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
